@@ -1,3 +1,5 @@
+import os
+SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./games.db")
 from sqlalchemy import create_engine, Column, Integer, String, Float
 from sqlalchemy.orm import declarative_base, sessionmaker
 
