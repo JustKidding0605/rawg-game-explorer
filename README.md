@@ -29,6 +29,7 @@ cd backend
 python -m venv venv
 # On macOS/Linux:
 source venv/bin/activate
+
 # On Windows (PowerShell):
 .\venv\Scripts\Activate
 
