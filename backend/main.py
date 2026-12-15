@@ -1,101 +1,39 @@
 import os
-import httpx
-from fastapi import FastAPI, HTTPException, Depends
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
-from dotenv import load_dotenv
-from database import SessionLocal, SavedGame
+from pathlib import Path
 
-load_dotenv()
-RAWG_API_KEY = os.getenv("RAWG_API_KEY")
-BASE_URL = "https://api.rawg.io/api"
+import requests
+from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="RAWG Game Explorer API")
+RAWG_API_KEY = os.environ.get("RAWG_API_KEY")
+RAWG_URL = "https://api.rawg.io/api/games"
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = FastAPI(title="RAWG Game Explorer")
 
-search_cache = {}
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+def fetch_from_rawg(url, params):
+    params["key"] = RAWG_API_KEY
+    response = requests.get(url, params=params, timeout=10)
+    if not response.ok:
+        raise HTTPException(status_code=response.status_code, detail="Could not load data from RAWG")
+    return response.json()
 
-class GameCreate(BaseModel):
-    rawg_id: int
-    name: str
-    background_image: str | None = None
-    released: str | None = None
-    rating: float | None = None
-    status: str = "Want to Play"
 
 @app.get("/api/games")
-async def search_games(search: str, genres: str | None = None, ordering: str | None = None):
-    query = search.strip().lower()
-    cache_key = f"{query}_{genres}_{ordering}"
-    if cache_key in search_cache:
-        return search_cache[cache_key]
-
-    url = f"{BASE_URL}/games"
-    params = {"search": query, "key": RAWG_API_KEY}
-    if genres: 
+def search_games(search: str, genres: str = "", ordering: str = ""):
+    params = {"search": search}
+    if genres:
         params["genres"] = genres
     if ordering:
         params["ordering"] = ordering
-    
-    async with httpx.AsyncClient() as client:
-        response = await client.get(url, params=params)
-        if response.status_code != 200:
-            raise HTTPException(status_code=response.status_code, detail="Error fetching from RAWG")
-        data = response.json()
-        search_cache[cache_key] = data
-        return data
+    return fetch_from_rawg(RAWG_URL, params)
+
 
 @app.get("/api/games/{game_id}")
-async def get_game_detail(game_id: int):
-    url = f"{BASE_URL}/games/{game_id}"
-    params = {"key": RAWG_API_KEY}
-    
-    async with httpx.AsyncClient() as client:
-        response = await client.get(url, params=params)
-        if response.status_code != 200:
-            raise HTTPException(status_code=response.status_code, detail="Game not found")
-        return response.json()
+def get_game(game_id: int):
+    return fetch_from_rawg(f"{RAWG_URL}/{game_id}", {})
 
-@app.get("/api/backlog")
-def get_backlog(db: Session = Depends(get_db), status: str | None = None):
-    query = db.query(SavedGame)
-    if status:
-        query = query.filter(SavedGame.status == status)
-    return query.all()
 
-@app.post("/api/backlog")
-def add_to_backlog(game: GameCreate, db: Session = Depends(get_db)):
-    existing = db.query(SavedGame).filter(SavedGame.rawg_id == game.rawg_id).first()
-    if existing:
-        existing.status = game.status
-        db.commit()
-        return existing
-    
-    new_game = SavedGame(**game.model_dump())
-    db.add(new_game)
-    db.commit()
-    db.refresh(new_game)
-    return new_game
-
-@app.delete("/api/backlog/{rawg_id}")
-def remove_from_backlog(rawg_id: int, db: Session = Depends(get_db)):
-    game = db.query(SavedGame).filter(SavedGame.rawg_id == rawg_id).first()
-    if not game:
-        raise HTTPException(status_code=404, detail="Game not in backlog")
-    db.delete(game)
-    db.commit()
-    return {"message": "Removed"}
+# Serve the frontend from the same server, so the browser and the API share one address.
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

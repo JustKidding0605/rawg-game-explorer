@@ -63,24 +63,6 @@ h1 {
   letter-spacing: -0.02em;
 }
 
-#view-backlog-btn {
-  padding: 0.65rem 1.25rem;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--accent);
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-#view-backlog-btn:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
 /* --- Search form & Filters --- */
 #search-form {
   display: flex;
@@ -165,17 +147,15 @@ h1 {
   border-radius: 6px;
 }
 
-/* --- Results & Backlog Grid --- */
-#results,
-#backlog {
+/* --- Results Grid --- */
+#results {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 1.5rem;
 }
 
 /* --- Game Cards --- */
-#results > div,
-#backlog > div {
+#results > div {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -190,15 +170,13 @@ h1 {
   cursor: pointer;
 }
 
-#results > div:hover,
-#backlog > div:hover {
+#results > div:hover {
   transform: translateY(-4px);
   border-color: var(--accent);
   box-shadow: var(--shadow-hover);
 }
 
-#results > div img,
-#backlog > div img {
+#results > div img {
   width: 100%;
   height: 180px;
   object-fit: cover;
@@ -206,8 +184,7 @@ h1 {
   background: var(--border);
 }
 
-#results > div h2,
-#backlog > div h2 {
+#results > div h2 {
   font-family: 'Fraunces', serif;
   font-size: 1.25rem;
   font-weight: 500;
@@ -222,44 +199,6 @@ h1 {
 
 #results > div p:last-child {
   padding-bottom: 1.15rem;
-}
-
-/* --- Backlog Card Controls --- */
-#backlog > div select {
-  margin: auto 1rem 0.65rem;
-  padding: 0.55rem 0.75rem;
-  font-family: inherit;
-  font-size: 0.9rem;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  outline: none;
-}
-
-#backlog > div select:focus {
-  border-color: var(--accent);
-}
-
-#backlog > div button {
-  margin: 0 1rem 1rem;
-  padding: 0.5rem 0.75rem;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-
-#backlog > div button:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 /* --- Detail View --- */
@@ -294,8 +233,7 @@ h1 {
   color: var(--text);
 }
 
-#back-button,
-#save-button {
+#back-button {
   padding: 0.65rem 1.25rem;
   font-family: inherit;
   font-size: 0.95rem;
@@ -316,21 +254,6 @@ h1 {
 #back-button:hover {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-#save-button {
-  color: #ffffff;
-  background: var(--accent);
-  border: 1px solid var(--accent);
-}
-
-#save-button:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-#save-button:disabled {
-  opacity: 0.75;
-  cursor: default;
 }
 
 /* --- Responsive Adjustments --- */
