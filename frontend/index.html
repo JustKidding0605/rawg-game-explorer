@@ -8,8 +8,13 @@
 </head>
 <body>
   <header>
-    <h1>RAWG Game Explorer</h1>
+    <h1><a href="/" id="home-link">RAWG Game Explorer</a></h1>
   </header>
+
+  <section id="hero">
+    <h2>Find your next favorite game</h2>
+    <p>Search the RAWG video game database by title, narrow it down by genre, and sort by rating or release date. Not sure where to start? Pick a genre or browse what's popular below.</p>
+  </section>
 
   <form id="search-form">
     <input type="text" id="search-input" placeholder="Search games...">
@@ -30,7 +35,24 @@
 
   <div id="loader" hidden>Loading...</div>
   <div id="error" hidden></div>
-  <div id="results"></div>
+
+  <section id="home">
+    <div id="genre-links">
+      <span>Browse by genre:</span>
+      <button type="button" data-genre="action">Action</button>
+      <button type="button" data-genre="rpg">RPG</button>
+      <button type="button" data-genre="strategy">Strategy</button>
+      <button type="button" data-genre="indie">Indie</button>
+    </div>
+    <h2 class="section-title">Popular right now</h2>
+    <div id="popular-games" class="game-grid"></div>
+  </section>
+
+  <section id="results-view" hidden>
+    <h2 class="section-title" id="results-title"></h2>
+    <div id="results" class="game-grid"></div>
+  </section>
+
   <section id="detail" hidden></section>
 
   <script src="script.js"></script>

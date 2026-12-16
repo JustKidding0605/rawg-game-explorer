@@ -1,5 +1,5 @@
 ## Overview:
-RAWG Game Explorer is a simple web application for finding video games. Users can search the RAWG Video Games Database by title, filter results by genre (Action, RPG, Strategy, Indie), and sort by relevance, highest rating, or newest release date. Selecting any title opens a detailed view with its description, release date, rating, platforms, and genres.
+RAWG Game Explorer is a simple web application for finding video games. The home page shows popular games and lets users browse by genre with one click. Users can also search the RAWG Video Games Database by title, filter results by genre (Action, RPG, Strategy, Indie), and sort by relevance, highest rating, or newest release date. Selecting any title opens a detailed view with its description, release date, rating, platforms, and genres.
 
 ## Tech Stack:
 Frontend: HTML5, CSS3 (responsive CSS Grid, custom properties, and automatic dark mode via prefers-color-scheme), and Vanilla JavaScript (fetch API with async/await).
@@ -9,7 +9,7 @@ Backend: Python, FastAPI, Uvicorn, and Requests.
 ## How It Works:
 The backend is a single file, `backend/main.py`. It has two endpoints:
 
-- `GET /api/games?search=...&genres=...&ordering=...` searches RAWG for games.
+- `GET /api/games?search=...&genres=...&ordering=...` searches RAWG for games. All three are optional; without `search`, it lists games in the chosen order (the home page uses `ordering=-added` for popular games).
 - `GET /api/games/{game_id}` gets the details of one game.
 
 The same server also serves the frontend, so the page and the API share one address.

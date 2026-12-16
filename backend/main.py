@@ -21,8 +21,11 @@ def fetch_from_rawg(url, params):
 
 
 @app.get("/api/games")
-def search_games(search: str, genres: str = "", ordering: str = ""):
-    params = {"search": search}
+def search_games(search: str = "", genres: str = "", ordering: str = ""):
+    # With no search term, RAWG lists games by the chosen ordering (the home page uses this for popular games).
+    params = {}
+    if search:
+        params["search"] = search
     if genres:
         params["genres"] = genres
     if ordering:
