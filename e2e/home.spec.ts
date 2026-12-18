@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { test } from '@playwright/test'
 import { PageManager } from '../page-objects/page-manager'
 
 // These tests expect the app to be running at http://127.0.0.1:8000 (the baseURL in playwright.config.ts).
@@ -33,7 +33,7 @@ test.describe('Home page with live data', () => {
         await pm.homePage.verifyPopularGamesShown()
         const gameName = await pm.homePage.openPopularGame(0)
         await pm.gameDetailPage.verifyShowing(gameName)
-        await expect(pm.homePage.banner).toBeHidden()
+        await pm.homePage.verifyHidden()
 
         await pm.gameDetailPage.goBack()
         await pm.homePage.verifyLoaded()
@@ -46,16 +46,14 @@ test.describe('Home page with live data', () => {
             await pm.homePage.browseGenre(genre.label)
             await genreRequest
 
-            await pm.resultsPage.verifyGenreResults(genre.label)
-            await expect(pm.homePage.genreSelect).toHaveValue(genre.value)
-            await expect(pm.homePage.searchBox).toHaveValue('')
-            await expect(pm.homePage.banner).toBeHidden()
+            await pm.resultsPage.verifyGenreResults(genre)
+            await pm.homePage.verifyHidden()
         })
     }
 
     test('the title link returns to the home page', async () => {
         await pm.homePage.browseGenre('RPG')
-        await pm.resultsPage.verifyGenreResults('RPG')
+        await pm.resultsPage.verifyGenreResults({ label: 'RPG', value: 'rpg' })
 
         await pm.navigateTo.goHome()
         await pm.homePage.verifyLoaded()
@@ -80,21 +78,19 @@ test.describe('Home page when the API fails', () => {
 })
 
 test.describe('Home page with mocked games', () => {
+    const MOCK_GAMES = [
+        { id: 1, name: 'Mock Quest', released: '2025-01-01', rating: 4.2, background_image: '' },
+        { id: 2, name: 'Test Racer', released: '2024-06-30', rating: 3.8, background_image: '' },
+    ]
+
     test('shows exactly the games the API returns', async ({ page }) => {
-        await page.route(url => url.pathname === '/api/games', route => route.fulfill({
-            json: {
-                results: [
-                    { id: 1, name: 'Mock Quest', released: '2025-01-01', rating: 4.2, background_image: '' },
-                    { id: 2, name: 'Test Racer', released: '2024-06-30', rating: 3.8, background_image: '' },
-                ],
-            },
-        }))
+        await page.route(url => url.pathname === '/api/games', route => route.fulfill({ json: { results: MOCK_GAMES } }))
         const pm = new PageManager(page)
         await pm.homePage.open()
 
-        await pm.homePage.verifyPopularGamesShown(2)
-        await expect(pm.homePage.popularGameNames).toHaveText(['Mock Quest', 'Test Racer'])
-        await expect(pm.homePage.popularGames.first()).toContainText('Released: 2025-01-01')
-        await expect(pm.homePage.popularGames.first()).toContainText('Rating: 4.2')
+        await pm.homePage.verifyPopularGamesShown(MOCK_GAMES.length)
+        for (const [index, game] of MOCK_GAMES.entries()) {
+            await pm.homePage.verifyPopularGame(index, game)
+        }
     })
 })

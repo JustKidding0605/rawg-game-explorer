@@ -1,33 +1,8 @@
-import { Locator, Page, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { step } from '../helpers/test-step-decorator'
 import { HelperBase } from './helper-base'
 
 export class HomePage extends HelperBase {
-
-    readonly banner: Locator
-    readonly popularHeading: Locator
-    readonly searchBox: Locator
-    readonly genreSelect: Locator
-    readonly popularGames: Locator
-    readonly popularGameNames: Locator
-    readonly loader: Locator
-    readonly errorMessage: Locator
-
-    constructor(page: Page) {
-        super(page)
-        this.banner = page.getByRole('heading', { name: 'Find your next favorite game' })
-        this.popularHeading = page.getByRole('heading', { name: 'Popular right now' })
-        this.searchBox = page.getByPlaceholder('Search games...')
-        this.genreSelect = page.locator('#genre-select')
-        this.popularGames = page.locator('#popular-games > div')
-        this.popularGameNames = this.popularGames.getByRole('heading')
-        this.loader = page.getByText('Loading...')
-        this.errorMessage = page.locator('#error')
-    }
-
-    genreButton(label: string) {
-        return this.page.getByRole('button', { name: label, exact: true })
-    }
 
     @step
     async open() {
@@ -37,24 +12,30 @@ export class HomePage extends HelperBase {
     @step
     async verifyLoaded() {
         await expect(this.page).toHaveTitle(/RAWG Game Explorer/)
-        await expect(this.banner).toBeVisible()
-        await expect(this.searchBox).toBeVisible()
-        await expect(this.popularHeading).toBeVisible()
-        for (const label of ['Action', 'RPG', 'Strategy', 'Indie']) {
-            await expect(this.genreButton(label)).toBeVisible()
+        await expect(this.page.getByRole('heading', { name: 'Find your next favorite game' })).toBeVisible()
+        await expect(this.page.getByPlaceholder('Search games...')).toBeVisible()
+        await expect(this.page.getByRole('heading', { name: 'Popular right now' })).toBeVisible()
+        for (const genre of ['Action', 'RPG', 'Strategy', 'Indie']) {
+            await expect(this.page.getByRole('button', { name: genre, exact: true })).toBeVisible()
         }
     }
 
     @step
+    async verifyHidden() {
+        await expect(this.page.getByRole('heading', { name: 'Find your next favorite game' })).toBeHidden()
+        await expect(this.page.getByRole('heading', { name: 'Popular right now' })).toBeHidden()
+    }
+
+    @step
     async verifyPopularGamesShown(count = 12) {
-        await expect(this.popularGames).toHaveCount(count)
-        await expect(this.loader).toBeHidden()
-        await expect(this.errorMessage).toBeHidden()
+        await expect(this.popularGames()).toHaveCount(count)
+        await expect(this.page.getByText('Loading...')).toBeHidden()
+        await expect(this.page.locator('#error')).toBeHidden()
     }
 
     @step
     async verifyEveryCardHasDetails() {
-        for (const card of await this.popularGames.all()) {
+        for (const card of await this.popularGames().all()) {
             await expect(card.getByRole('img')).toBeVisible()
             await expect(card.getByRole('heading')).not.toBeEmpty()
             await expect(card.getByText(/^Released:/)).toBeVisible()
@@ -63,16 +44,24 @@ export class HomePage extends HelperBase {
     }
 
     @step
+    async verifyPopularGame(index: number, game: { name: string, released: string, rating: number }) {
+        const card = this.popularGames().nth(index)
+        await expect(card.getByRole('heading')).toHaveText(game.name)
+        await expect(card).toContainText(`Released: ${game.released}`)
+        await expect(card).toContainText(`Rating: ${game.rating}`)
+    }
+
+    @step
     async verifyError(message: string) {
-        await expect(this.errorMessage).toHaveText(message)
-        await expect(this.loader).toBeHidden()
-        await expect(this.popularGames).toHaveCount(0)
+        await expect(this.page.locator('#error')).toHaveText(message)
+        await expect(this.page.getByText('Loading...')).toBeHidden()
+        await expect(this.popularGames()).toHaveCount(0)
     }
 
     // Clicks a popular game's card and returns the game's name, so the test can check the detail view shows it.
     @step
     async openPopularGame(index: number) {
-        const card = this.popularGames.nth(index)
+        const card = this.popularGames().nth(index)
         const name = await card.getByRole('heading').innerText()
         await card.click()
         return name
@@ -80,6 +69,11 @@ export class HomePage extends HelperBase {
 
     @step
     async browseGenre(label: string) {
-        await this.genreButton(label).click()
+        await this.page.getByRole('button', { name: label, exact: true }).click()
+    }
+
+    // The cards in the "Popular right now" grid. Most methods above need it, so it lives in one place.
+    private popularGames() {
+        return this.page.locator('#popular-games > div')
     }
 }

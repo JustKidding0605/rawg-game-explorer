@@ -1,21 +1,15 @@
-import { Locator, Page, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { step } from '../helpers/test-step-decorator'
 import { HelperBase } from './helper-base'
 
 export class ResultsPage extends HelperBase {
 
-    readonly title: Locator
-    readonly games: Locator
-
-    constructor(page: Page) {
-        super(page)
-        this.title = page.locator('#results-title')
-        this.games = page.locator('#results > div')
-    }
-
+    // Checks the results after clicking a genre button: the heading, the cards, and that the search form matches.
     @step
-    async verifyGenreResults(label: string) {
-        await expect(this.title).toHaveText(`Popular ${label} games`)
-        await expect(this.games.first()).toBeVisible()
+    async verifyGenreResults(genre: { label: string, value: string }) {
+        await expect(this.page.locator('#results-title')).toHaveText(`Popular ${genre.label} games`)
+        await expect(this.page.locator('#results > div').first()).toBeVisible()
+        await expect(this.page.locator('#genre-select')).toHaveValue(genre.value)
+        await expect(this.page.getByPlaceholder('Search games...')).toHaveValue('')
     }
 }
