@@ -1,6 +1,5 @@
 import { test } from '@playwright/test'
 import { PageManager } from '../page-objects/page-manager'
-import { HomePage } from '../page-objects/home-page'
 
 // Playwright starts the app server for these tests (see webServer in playwright.config.ts),
 // or reuses one you already have running at http://127.0.0.1:8000.
@@ -26,7 +25,7 @@ test.describe('Home page with live data', () => {
     })
 
     test('shows the welcome banner, search form and genre buttons', async () => {
-        await pm.homePage.verifyLoaded()
+        await pm.homePage.homePageLoaded()
     })
 
     test('shows 12 popular games when the page opens', async () => {
@@ -41,7 +40,7 @@ test.describe('Home page with live data', () => {
         await pm.homePage.verifyHidden()
 
         await pm.gameDetailPage.goBack()
-        await pm.homePage.verifyLoaded()
+        await pm.homePage.homePageLoaded()
         await pm.homePage.verifyPopularGamesShown()
     })
 
@@ -61,14 +60,9 @@ test.describe('Home page with live data', () => {
         await pm.resultsPage.verifyGenreResults({ label: 'RPG', value: 'rpg' })
 
         await pm.navigateTo.goHome()
-        await pm.homePage.verifyLoaded()
+        await pm.homePage.homePageLoaded()
         await pm.homePage.verifyPopularGamesShown()
     })
-})
-
-test('Home Page', async({page})  => {
-    const pom = new HomePage(page)
-    await pom.homePageLoaded()
 })
 
 test.describe('Home page when the API fails', () => {
