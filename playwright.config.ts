@@ -70,10 +70,11 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  /* Start the app server before the tests. Locally, a server you already started is reused. */
+  webServer: {
+    command: 'python -m uvicorn main:app --host 127.0.0.1 --port 8000',
+    cwd: 'backend',
+    url: 'http://127.0.0.1:8000',
+    reuseExistingServer: !process.env.CI,
+  },
 });

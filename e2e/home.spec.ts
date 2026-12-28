@@ -1,7 +1,8 @@
 import { test } from '@playwright/test'
 import { PageManager } from '../page-objects/page-manager'
 
-// These tests expect the app to be running at http://127.0.0.1:8000 (the baseURL in playwright.config.ts).
+// Playwright starts the app server for these tests (see webServer in playwright.config.ts),
+// or reuses one you already have running at http://127.0.0.1:8000.
 // The "live data" tests also need RAWG_API_KEY set for the server, because they use real RAWG results.
 // The other two groups replace the API's answers with page.route(), so they don't depend on RAWG.
 
@@ -13,6 +14,9 @@ const GENRES = [
 ]
 
 test.describe('Home page with live data', () => {
+    // On GitHub Actions the key comes from the RAWG_API_KEY repository secret. Skip, rather than fail, until it's added.
+    test.skip(!!process.env.CI && !process.env.RAWG_API_KEY, 'Needs the RAWG_API_KEY secret on GitHub Actions')
+
     let pm: PageManager
 
     test.beforeEach(async ({ page }) => {
