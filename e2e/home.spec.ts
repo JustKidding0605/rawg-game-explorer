@@ -7,5 +7,5 @@ test.beforeEach(async ({page}) => {
 
 test('Home Page', async({page})  => {
     const pom = new HomePage(page)
-    await pom.HomePageLoaded()
+    await pom.homePageLoaded()
 })
