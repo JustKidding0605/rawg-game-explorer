@@ -1,5 +1,6 @@
 import { test } from '@playwright/test'
 import { PageManager } from '../page-objects/page-manager'
+import { HomePage } from '../page-objects/home-page'
 
 // Playwright starts the app server for these tests (see webServer in playwright.config.ts),
 // or reuses one you already have running at http://127.0.0.1:8000.
