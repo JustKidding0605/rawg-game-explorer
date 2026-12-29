@@ -56,8 +56,8 @@ test.describe('Home page with live data', () => {
     }
 
     test('the title link returns to the home page', async () => {
-        await pm.homePage.browseGenre('RPG')
-        await pm.resultsPage.verifyGenreResults({ label: 'RPG', value: 'rpg' })
+        await pm.homePage.browseGenre('Action')
+        await pm.resultsPage.verifyGenreResults({ label: 'Action', value: 'action' })
 
         await pm.navigateTo.goHome()
         await pm.homePage.homePageLoaded()
